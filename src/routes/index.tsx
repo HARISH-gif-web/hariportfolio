@@ -12,7 +12,6 @@ import {
   Layers,
   Linkedin,
   Mail,
-  MapPin,
   Rocket,
   Sparkles,
   Terminal,
@@ -108,8 +107,7 @@ function Portfolio() {
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[1.25fr_0.75fr] lg:items-center">
             <div>
               <Reveal>
-                <span className="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs text-muted-foreground">
-                  <MapPin size={13} className="text-primary" aria-hidden="true" />
+                <span className="glass inline-flex items-center rounded-full px-3.5 py-1.5 text-xs text-muted-foreground">
                   {profile.location}
                 </span>
               </Reveal>
@@ -377,75 +375,97 @@ function Portfolio() {
           </ol>
         </section>
 
-        {/* ACHIEVEMENTS + CERTIFICATIONS + SOFT SKILLS */}
+        {/* ACHIEVEMENTS */}
         <section id="achievements" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24">
-          <SectionHeading eyebrow="06 — Recognition" title="Achievements & certifications" />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Reveal className="card-elevated rounded-2xl p-7">
-              <div className="flex items-center gap-3">
-                <Trophy size={18} className="text-primary" aria-hidden="true" />
-                <h3 className="text-base font-semibold">Achievements</h3>
-              </div>
-              <ul className="mt-5 grid gap-4">
-                {achievements.map((a) => (
-                  <li key={a} className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
-                    <Award size={16} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
-                    {a}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
+          <SectionHeading eyebrow="06 — Achievements" title="Key milestones & impact" />
+          <div className="grid gap-6 sm:grid-cols-2">
+            {achievements.map((a, i) => (
+              <Reveal key={a} delay={i * 100} className="card-elevated flex items-start gap-4 rounded-2xl p-7 sm:p-8">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_20px_-8px_var(--glow)]">
+                  <Trophy size={22} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <span className="font-mono text-xs uppercase tracking-widest text-primary">
+                    Highlight 0{i + 1}
+                  </span>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
-            <Reveal delay={110} className="grid gap-4">
-              {certifications.map((c) => (
-                <div key={c.title} className="card-elevated rounded-2xl p-6">
+        {/* CERTIFICATIONS & SOFT SKILLS */}
+        <section id="certifications" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 border-t border-border/40">
+          <SectionHeading eyebrow="07 — Certifications" title="Credentials & soft skills" />
+          <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
+            <div className="grid gap-4">
+              <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-primary">
+                <BadgeCheck size={16} aria-hidden="true" /> Validated Certifications & Papers
+              </h3>
+              {certifications.map((c, i) => (
+                <Reveal key={c.title} delay={i * 80} className="card-elevated rounded-2xl p-6">
                   <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
                     <div className="flex min-w-0 items-start gap-3">
-                      <BadgeCheck
+                      <Award
                         size={18}
                         className="mt-0.5 shrink-0 text-primary"
                         aria-hidden="true"
                       />
-                      <h3 className="text-sm font-semibold leading-snug">{c.title}</h3>
+                      <h4 className="text-sm font-semibold leading-snug">{c.title}</h4>
                     </div>
-                    <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                    <span className="shrink-0 rounded-full border border-border bg-secondary/80 px-2.5 py-1 font-mono text-xs text-muted-foreground">
                       {c.date}
                     </span>
                   </div>
-                </div>
+                </Reveal>
               ))}
+            </div>
+
+            <Reveal delay={130} className="card-elevated flex flex-col justify-between rounded-2xl p-7">
+              <div>
+                <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-primary">
+                  <Sparkles size={16} aria-hidden="true" /> Professional Soft Skills
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Core collaboration and problem-solving strengths developed through competitive hackathons, team sprints, and institutional research presentations.
+                </p>
+                <ul className="mt-6 flex flex-wrap gap-2.5">
+                  {softSkills.map((s) => (
+                    <li
+                      key={s}
+                      className="glass rounded-full px-4 py-2 text-sm font-medium text-foreground transition-all hover:border-primary/50 hover:bg-primary/10"
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </Reveal>
           </div>
-
-          <Reveal delay={140} className="mt-10">
-            <h3 className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-              Soft skills
-            </h3>
-            <ul className="mt-5 flex flex-wrap gap-3">
-              {softSkills.map((s) => (
-                <li
-                  key={s}
-                  className="glass rounded-full px-4 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
         </section>
 
         {/* CONTACT */}
         <section id="contact" className="scroll-mt-24 px-5 py-24">
           <Reveal className="hero-surface mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border p-9 text-center sm:p-16">
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-              07 — Contact
+              08 — Contact
             </p>
             <h2 className="mt-4 text-3xl font-bold sm:text-5xl">Let's Build Something Meaningful</h2>
             <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
               Open to Software Engineering and AI internship opportunities. The fastest way to reach
               me is email.
             </p>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
+              <span>{profile.location}</span>
+              <span className="hidden sm:inline">•</span>
+              <a href={`tel:${profile.phone}`} className="transition-colors hover:text-primary">
+                {profile.phone}
+              </a>
+            </div>
+
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <a
                 href={`mailto:${profile.email}`}
                 className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_40px_-16px_var(--glow)]"
@@ -454,13 +474,13 @@ function Portfolio() {
               </a>
               <a
                 href={resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border px-5 py-3 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:bg-secondary"
+                download="Madakam-Harish-Resume.pdf"
+                className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-5 py-3 text-sm font-semibold text-primary transition-all hover:-translate-y-0.5 hover:bg-primary/20"
               >
-                <Download size={16} aria-hidden="true" /> Resume
+                <Download size={16} aria-hidden="true" /> Download Resume
               </a>
             </div>
+
             <ul className="mt-8 flex flex-wrap justify-center gap-3">
               {socials.map(({ href, label, Icon }) => (
                 <li key={label}>
@@ -468,7 +488,7 @@ function Portfolio() {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="glass inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
                   >
                     <Icon size={16} aria-hidden="true" /> {label}
                   </a>

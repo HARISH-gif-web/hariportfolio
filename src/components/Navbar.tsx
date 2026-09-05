@@ -10,6 +10,7 @@ const links = [
   { href: "#projects", label: "Projects" },
   { href: "#hackathons", label: "Hackathons" },
   { href: "#achievements", label: "Achievements" },
+  { href: "#certifications", label: "Certifications" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -56,6 +57,7 @@ export function Navbar() {
             href={resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
+            download="Madakam-Harish-Resume.pdf"
             className="inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2 text-sm font-medium text-primary transition-all hover:bg-primary/20 hover:shadow-[0_0_24px_-6px_var(--glow)]"
           >
             <FileText size={15} aria-hidden="true" /> Resume

@@ -1,8 +1,5 @@
-import resumeAsset from "@/assets/resume.pdf.asset.json";
-import portraitAsset from "@/assets/portrait.jpg.asset.json";
-
-export const resumeUrl = resumeAsset.url;
-export const portraitUrl = portraitAsset.url;
+export const resumeUrl = "/Madakam-Harish-Resume.pdf";
+export const portraitUrl = "/harish-portrait.jpg";
 
 export const profile = {
   name: "MADAKAM HARISH",
