@@ -32,10 +32,10 @@ export function Reveal({
     return () => io.disconnect();
   }, []);
 
-  const Component = Tag as never;
+  const Component = Tag as "div";
   return (
     <Component
-      ref={ref as never}
+      ref={ref as React.RefObject<HTMLDivElement>}
       data-visible={visible}
       style={{ transitionDelay: `${delay}ms` }}
       className={`reveal ${className}`}
