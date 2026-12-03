@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ExpenseTracker — Track. Plan. Save.</title>
+    <meta
+      name="description"
+      content="Track your spending, manage monthly budgets, and stay ahead of your finances with ExpenseTracker."
+    />
+    <link rel="canonical" href="/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <!-- Clear stale data from v1 (had UTC timezone date bugs) -->
+    <script>
+      (function () {
+        var DATA_VERSION = "v2";
+        if (localStorage.getItem("et_data_version") !== DATA_VERSION) {
+          localStorage.removeItem("et_expenses");
+          localStorage.removeItem("et_budgets");
+          localStorage.setItem("et_data_version", DATA_VERSION);
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- TOP UTILITY BAR -->
+    <div class="utility-bar" role="banner">
+      <div class="utility-inner">
+        <nav class="utility-links" aria-label="Quick navigation">
+          <a href="#home" class="utility-link active" id="util-manage">Manage Today</a>
+          <span class="util-divider" aria-hidden="true">|</span>
+          <a href="#budgets" class="utility-link" id="util-plan">Plan Tomorrow</a>
+          <span class="util-divider" aria-hidden="true">|</span>
+          <a href="#about-section" class="utility-link" id="util-build">Build a Better Tomorrow</a>
+        </nav>
+        <div class="utility-controls">
+          <button
+            class="util-btn"
+            id="darkModeToggle"
+            aria-label="Toggle dark mode"
+            title="Toggle Dark Mode"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+            Dark Mode
+          </button>
+          <button class="util-btn" aria-label="Help" id="helpBtn">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            Help
+          </button>
+          <button class="util-btn font-size-btn" id="fontDecBtn" aria-label="Decrease font size">
+            A-
+          </button>
+          <button class="util-btn font-size-btn" id="fontNormBtn" aria-label="Normal font size">
+            A
+          </button>
+          <button class="util-btn font-size-btn" id="fontIncBtn" aria-label="Increase font size">
+            A+
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN NAVBAR -->
+    <header class="navbar" id="navbar" role="navigation">
+      <div class="nav-inner">
+        <a href="#home" class="brand" aria-label="ExpenseTracker home">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+              <rect x="2" y="14" width="5" height="12" rx="1.5" fill="#2563eb" />
+              <rect x="9" y="9" width="5" height="17" rx="1.5" fill="#3b82f6" />
+              <rect x="16" y="4" width="5" height="22" rx="1.5" fill="#60a5fa" />
+              <rect x="23" y="0" width="3" height="26" rx="1.5" fill="#93c5fd" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name"><strong>Expense</strong>Tracker</span>
+            <span class="brand-tagline">Track. Plan. Save.</span>
+          </div>
+        </a>
+
+        <div class="search-wrapper" role="search">
+          <label for="globalSearch" class="sr-only">Search expenses, categories, budgets</label>
+          <svg
+            class="search-icon"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="search"
+            id="globalSearch"
+            class="search-input"
+            placeholder="Search expenses, categories, budgets..."
+            autocomplete="off"
+          />
+          <button class="search-btn" id="searchBtn" aria-label="Search">Search</button>
+        </div>
+
+        <div class="nav-actions">
+          <button
+            class="nav-icon-btn"
+            id="analyticsBtn"
+            aria-label="Analytics"
+            title="View Analytics"
+          >
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect x="2" y="14" width="5" height="12" rx="1.5" fill="currentColor" opacity="0.6" />
+              <rect x="9" y="9" width="5" height="17" rx="1.5" fill="currentColor" opacity="0.8" />
+              <rect x="16" y="4" width="5" height="22" rx="1.5" fill="currentColor" />
+            </svg>
+          </button>
+          <button class="login-btn" id="loginBtn" aria-label="Login or Register">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Login / Register
+          </button>
+          <button
+            class="hamburger-btn"
+            id="mobileMenuBtn"
+            aria-label="Open menu"
+            aria-expanded="false"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" hidden>
+        <a href="#home" class="mobile-link">Home</a>
+        <a href="#add-expense" class="mobile-link">Add Expense</a>
+        <a href="#view-expenses" class="mobile-link">View Expenses</a>
+        <a href="#budgets" class="mobile-link">Manage Budgets</a>
+        <a href="#analytics" class="mobile-link">Analytics</a>
+      </nav>
+    </header>
+
+    <main id="home">
+      <!-- HERO SECTION -->
+      <section class="hero" id="hero-section" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <div class="hero-content">
+            <h1 class="hero-title" id="hero-title">
+              Take Control of<br />
+              Your <span class="hero-highlight">Expenses</span>
+            </h1>
+            <p class="hero-subtitle">
+              Track your spending, manage monthly budgets,<br class="hero-br" />
+              and stay ahead of your finances.
+            </p>
+            <div class="hero-badges" role="list">
+              <div class="hero-badge" role="listitem">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.07 4.93A10 10 0 0 0 4.93 19.07M4.93 4.93A10 10 0 0 1 19.07 19.07" />
+                </svg>
+                Easy to Use
+              </div>
+              <div class="hero-badge" role="listitem">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#16a34a"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <polyline points="9 12 11 14 15 10" />
+                </svg>
+                Secure &amp; Private
+              </div>
+              <div class="hero-badge" role="listitem">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#d97706"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                </svg>
+                Smart Budget Alerts
+              </div>
+              <div class="hero-badge" role="listitem">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#7c3aed"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+                Track Anywhere
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hero-fallback" id="heroFallback">
+              <div class="hero-mock-phone">
+                <div class="mock-phone-header">Monthly Overview</div>
+                <div class="mock-donut-wrapper">
+                  <canvas
+                    id="heroDonut"
+                    width="130"
+                    height="130"
+                    aria-label="Monthly overview donut chart"
+                  ></canvas>
+                  <div class="mock-donut-center">70%</div>
+                </div>
+                <div class="mock-legend">
+                  <div class="mock-legend-item">
+                    <span class="dot" style="background: #ef4444"></span>Food
+                    <strong>&#8377;4,200</strong>
+                  </div>
+                  <div class="mock-legend-item">
+                    <span class="dot" style="background: #3b82f6"></span>Travel
+                    <strong>&#8377;1,500</strong>
+                  </div>
+                  <div class="mock-legend-item">
+                    <span class="dot" style="background: #22c55e"></span>Shopping
+                    <strong>&#8377;700</strong>
+                  </div>
+                  <div class="mock-legend-item">
+                    <span class="dot" style="background: #f59e0b"></span>Others
+                    <strong>&#8377;600</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="hero-stat-card">
+                <p class="stat-label">Total Spent</p>
+                <p class="stat-value">&#8377;10,500</p>
+                <svg width="60" height="30" viewBox="0 0 60 30" aria-hidden="true">
+                  <polyline
+                    points="0,28 10,20 20,22 30,10 40,12 50,4 60,8"
+                    fill="none"
+                    stroke="#22c55e"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK ACTION CARDS -->
+      <section class="quick-actions" id="quick-actions" aria-labelledby="quick-actions-title">
+        <h2 class="sr-only" id="quick-actions-title">Quick Actions</h2>
+        <div class="qa-grid">
+          <a href="#add-expense" class="qa-card" id="qa-add">
+            <div class="qa-icon qa-icon--blue">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">Add Expense</p>
+              <p class="qa-desc">Record a new expense</p>
+            </div>
+            <svg
+              class="qa-arrow"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </a>
+          <a href="#view-expenses" class="qa-card" id="qa-view">
+            <div class="qa-icon qa-icon--green">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">View Expenses</p>
+              <p class="qa-desc">See your spending history</p>
+            </div>
+            <svg
+              class="qa-arrow"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </a>
+          <a href="#budgets" class="qa-card" id="qa-budget">
+            <div class="qa-icon qa-icon--purple">
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                <path d="M22 12A10 10 0 0 0 12 2v10z" />
+              </svg>
+            </div>
+            <div class="qa-text">
+              <p class="qa-title">Manage Budgets</p>
+              <p class="qa-desc">Set and track monthly limits</p>
+            </div>
+            <svg
+              class="qa-arrow"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- STATS OVERVIEW -->
+      <section class="stats-section" id="analytics" aria-labelledby="stats-title">
+        <div class="stats-inner">
+          <div class="section-header">
+            <h2 class="section-title" id="stats-title">Monthly Overview</h2>
+            <div class="month-selector">
+              <button class="month-btn" id="prevMonth" aria-label="Previous month">&#8249;</button>
+              <span class="current-month" id="currentMonthLabel"></span>
+              <button class="month-btn" id="nextMonth" aria-label="Next month">&#8250;</button>
+            </div>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card stat-card--total">
+              <div class="stat-icon-wrap stat-icon--red">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <line x1="12" y1="1" x2="12" y2="23" />
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+              </div>
+              <div>
+                <p class="stat-card-label">Total Spent</p>
+                <p class="stat-card-value" id="statTotalSpent">&#8377;0</p>
+                <p class="stat-card-sub" id="statExpenseCount">0 expenses</p>
+              </div>
+            </div>
+            <div class="stat-card stat-card--budget">
+              <div class="stat-icon-wrap stat-icon--blue">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                  <line x1="8" y1="21" x2="16" y2="21" />
+                  <line x1="12" y1="17" x2="12" y2="21" />
+                </svg>
+              </div>
+              <div>
+                <p class="stat-card-label">Total Budget</p>
+                <p class="stat-card-value" id="statTotalBudget">&#8377;0</p>
+                <p class="stat-card-sub" id="statBudgetCount">0 categories</p>
+              </div>
+            </div>
+            <div class="stat-card stat-card--remaining">
+              <div class="stat-icon-wrap stat-icon--green">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <div>
+                <p class="stat-card-label">Remaining</p>
+                <p class="stat-card-value" id="statRemaining">&#8377;0</p>
+                <p class="stat-card-sub" id="statRemainingPct">0% of budget left</p>
+              </div>
+            </div>
+            <div class="stat-card stat-card--topcat">
+              <div class="stat-icon-wrap stat-icon--amber">
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
+              </div>
+              <div>
+                <p class="stat-card-label">Top Category</p>
+                <p class="stat-card-value" id="statTopCat">&#8212;</p>
+                <p class="stat-card-sub" id="statTopCatAmt">&#8377;0 spent</p>
+              </div>
+            </div>
+          </div>
+          <div class="charts-row">
+            <div class="chart-card" id="donut-chart-card">
+              <h3 class="chart-title">Spending by Category</h3>
+              <div class="donut-wrapper">
+                <canvas
+                  id="categoryDonut"
+                  width="200"
+                  height="200"
+                  aria-label="Category spending donut chart"
+                ></canvas>
+                <div class="donut-center-label">
+                  <span id="donutPct">0%</span>
+                  <span class="donut-center-sub">used</span>
+                </div>
+              </div>
+              <ul class="donut-legend" id="donutLegend" role="list"></ul>
+            </div>
+            <div class="chart-card chart-card--bar" id="bar-chart-card">
+              <h3 class="chart-title">Daily Spending (This Month)</h3>
+              <canvas id="dailyBar" aria-label="Daily spending bar chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADD EXPENSE SECTION -->
+      <section class="form-section" id="add-expense" aria-labelledby="add-expense-title">
+        <div class="form-inner">
+          <div class="section-header">
+            <h2 class="section-title" id="add-expense-title">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="16" />
+                <line x1="8" y1="12" x2="16" y2="12" />
+              </svg>
+              Add New Expense
+            </h2>
+          </div>
+          <form class="expense-form" id="expenseForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="expTitle" class="form-label"
+                  >Description <span class="required" aria-hidden="true">*</span></label
+                >
+                <input
+                  type="text"
+                  id="expTitle"
+                  class="form-input"
+                  placeholder="e.g. Lunch at restaurant"
+                  required
+                  autocomplete="off"
+                />
+                <span class="field-error" id="expTitleError" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="expAmount" class="form-label"
+                  >Amount (&#8377;) <span class="required" aria-hidden="true">*</span></label
+                >
+                <input
+                  type="number"
+                  id="expAmount"
+                  class="form-input"
+                  placeholder="0.00"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+                <span class="field-error" id="expAmountError" role="alert"></span>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="expCategory" class="form-label"
+                  >Category <span class="required" aria-hidden="true">*</span></label
+                >
+                <select id="expCategory" class="form-input form-select" required>
+                  <option value="" disabled selected>Select a category</option>
+                  <option value="Food">&#127374; Food</option>
+                  <option value="Travel">&#9992;&#65039; Travel</option>
+                  <option value="Shopping">&#128717; Shopping</option>
+                  <option value="Entertainment">&#127916; Entertainment</option>
+                  <option value="Health">&#128138; Health</option>
+                  <option value="Education">&#128218; Education</option>
+                  <option value="Utilities">&#128161; Utilities</option>
+                  <option value="Others">&#128230; Others</option>
+                </select>
+                <span class="field-error" id="expCategoryError" role="alert"></span>
+              </div>
+              <div class="form-group">
+                <label for="expDate" class="form-label"
+                  >Date <span class="required" aria-hidden="true">*</span></label
+                >
+                <input type="date" id="expDate" class="form-input" required />
+                <span class="field-error" id="expDateError" role="alert"></span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="expNote" class="form-label">Note (optional)</label>
+              <input
+                type="text"
+                id="expNote"
+                class="form-input"
+                placeholder="Additional details..."
+                autocomplete="off"
+              />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary" id="addExpenseBtn">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="16" />
+                  <line x1="8" y1="12" x2="16" y2="12" />
+                </svg>
+                Add Expense
+              </button>
+              <button type="button" class="btn btn--ghost" id="clearFormBtn">Clear</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW EXPENSES SECTION -->
+      <section class="list-section" id="view-expenses" aria-labelledby="view-expenses-title">
+        <div class="list-inner">
+          <div class="section-header">
+            <h2 class="section-title" id="view-expenses-title">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Expense History
+            </h2>
+            <div class="list-controls">
+              <select class="filter-select" id="filterCategory" aria-label="Filter by category">
+                <option value="">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Education">Education</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Others">Others</option>
+              </select>
+              <select class="filter-select" id="filterSort" aria-label="Sort expenses">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+              <button class="btn btn--outline btn--sm" id="exportCSVBtn" aria-label="Export to CSV">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="search-results-banner" id="searchResultsBanner" hidden>
+            <span id="searchResultsText"></span>
+            <button class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search">
+              &#10005; Clear
+            </button>
+          </div>
+          <div class="expense-table-wrapper" role="region" aria-label="Expense list">
+            <table class="expense-table" id="expenseTable" aria-live="polite">
+              <thead>
+                <tr>
+                  <th scope="col">Description</th>
+                  <th scope="col">Category</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Amount</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenseTableBody"></tbody>
+            </table>
+            <div class="empty-state" id="emptyExpenses" hidden>
+              <svg
+                width="64"
+                height="64"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+              <p>No expenses found.</p>
+              <a href="#add-expense" class="btn btn--primary btn--sm">Add Your First Expense</a>
+            </div>
+          </div>
+          <div class="list-footer" id="listFooter">
+            <p class="list-total-label">
+              Showing <span id="expenseCountDisplay">0</span> expense(s) &#8212; Total:
+              <strong id="expenseTotalDisplay">&#8377;0.00</strong>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MANAGE BUDGETS SECTION -->
+      <section class="budget-section" id="budgets" aria-labelledby="budgets-title">
+        <div class="budget-inner">
+          <div class="section-header">
+            <h2 class="section-title" id="budgets-title">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                <path d="M22 12A10 10 0 0 0 12 2v10z" />
+              </svg>
+              Manage Budgets
+            </h2>
+          </div>
+          <form class="budget-form" id="budgetForm" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="budgetCategory" class="form-label"
+                  >Category <span class="required" aria-hidden="true">*</span></label
+                >
+                <select id="budgetCategory" class="form-input form-select" required>
+                  <option value="" disabled selected>Select category</option>
+                  <option value="Food">Food</option>
+                  <option value="Travel">Travel</option>
+                  <option value="Shopping">Shopping</option>
+                  <option value="Entertainment">Entertainment</option>
+                  <option value="Health">Health</option>
+                  <option value="Education">Education</option>
+                  <option value="Utilities">Utilities</option>
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="budgetLimit" class="form-label"
+                  >Monthly Limit (&#8377;) <span class="required" aria-hidden="true">*</span></label
+                >
+                <input
+                  type="number"
+                  id="budgetLimit"
+                  class="form-input"
+                  placeholder="e.g. 5000"
+                  min="1"
+                  required
+                />
+              </div>
+              <div class="form-group form-group--action">
+                <button type="submit" class="btn btn--primary" id="setBudgetBtn">Set Budget</button>
+              </div>
+            </div>
+          </form>
+          <div class="budget-cards" id="budgetCards" role="list"></div>
+          <div class="empty-state" id="emptyBudgets" hidden>
+            <svg
+              width="64"
+              height="64"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+              <path d="M22 12A10 10 0 0 0 12 2v10z" />
+            </svg>
+            <p>No budgets set yet. Set your first budget above!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT / FEATURES SECTION -->
+      <section class="about-section" id="about-section" aria-labelledby="about-title">
+        <div class="about-inner">
+          <h2 class="about-title" id="about-title">Why ExpenseTracker?</h2>
+          <p class="about-sub">
+            Built for individuals who want clarity, control, and confidence over their personal
+            finances.
+          </p>
+          <div class="features-grid" role="list">
+            <div class="feature-card" role="listitem">
+              <div class="feature-icon" aria-hidden="true">&#128202;</div>
+              <h3 class="feature-title">Smart Analytics</h3>
+              <p class="feature-desc">
+                Visualize where your money goes with beautiful charts and category breakdowns.
+              </p>
+            </div>
+            <div class="feature-card" role="listitem">
+              <div class="feature-icon" aria-hidden="true">&#128276;</div>
+              <h3 class="feature-title">Budget Alerts</h3>
+              <p class="feature-desc">
+                Get warned before you overspend. Set category limits and track usage in real time.
+              </p>
+            </div>
+            <div class="feature-card" role="listitem">
+              <div class="feature-icon" aria-hidden="true">&#128274;</div>
+              <h3 class="feature-title">100% Private</h3>
+              <p class="feature-desc">
+                All your data stays on your device. No sign-up required, no data sent to servers.
+              </p>
+            </div>
+            <div class="feature-card" role="listitem">
+              <div class="feature-icon" aria-hidden="true">&#128228;</div>
+              <h3 class="feature-title">Export Anytime</h3>
+              <p class="feature-desc">
+                Download your expense history as a CSV file for offline analysis or record keeping.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" role="contentinfo">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="2" y="14" width="5" height="12" rx="1.5" fill="#60a5fa" />
+            <rect x="9" y="9" width="5" height="17" rx="1.5" fill="#60a5fa" />
+            <rect x="16" y="4" width="5" height="22" rx="1.5" fill="#60a5fa" />
+          </svg>
+          <div>
+            <p class="footer-brand-name"><strong>Expense</strong>Tracker</p>
+            <p class="footer-tagline">Track. Plan. Save.</p>
+          </div>
+        </div>
+        <p class="footer-copy">
+          &#169; <span id="footerYear"></span> ExpenseTracker. All data stored locally on your
+          device.
+        </p>
+      </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div
+      class="toast"
+      id="toast"
+      role="alert"
+      aria-live="assertive"
+      aria-atomic="true"
+      hidden
+    ></div>
+
+    <!-- EDIT EXPENSE MODAL -->
+    <div
+      class="modal-overlay"
+      id="editModal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editModalTitle"
+    >
+      <div class="modal">
+        <div class="modal-header">
+          <h2 class="modal-title" id="editModalTitle">Edit Expense</h2>
+          <button class="modal-close" id="editModalClose" aria-label="Close modal">&#10005;</button>
+        </div>
+        <form class="expense-form" id="editExpenseForm" novalidate>
+          <input type="hidden" id="editExpId" />
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editTitle" class="form-label">Description</label>
+              <input type="text" id="editTitle" class="form-input" required autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label for="editAmount" class="form-label">Amount (&#8377;)</label>
+              <input
+                type="number"
+                id="editAmount"
+                class="form-input"
+                min="0.01"
+                step="0.01"
+                required
+              />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editCategory" class="form-label">Category</label>
+              <select id="editCategory" class="form-input form-select" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Health">Health</option>
+                <option value="Education">Education</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editDate" class="form-label">Date</label>
+              <input type="date" id="editDate" class="form-input" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editNote" class="form-label">Note</label>
+            <input type="text" id="editNote" class="form-input" autocomplete="off" />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" id="saveEditBtn">Save Changes</button>
+            <button type="button" class="btn btn--ghost" id="cancelEditBtn">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- DELETE CONFIRM MODAL -->
+    <div
+      class="modal-overlay"
+      id="deleteModal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deleteModalTitle"
+    >
+      <div class="modal modal--sm">
+        <div class="modal-header">
+          <h2 class="modal-title" id="deleteModalTitle">Delete Expense</h2>
+          <button class="modal-close" id="deleteModalClose" aria-label="Close">&#10005;</button>
+        </div>
+        <p class="modal-body-text">
+          Are you sure you want to delete this expense? This action cannot be undone.
+        </p>
+        <div class="form-actions">
+          <button class="btn btn--danger" id="confirmDeleteBtn">Yes, Delete</button>
+          <button class="btn btn--ghost" id="cancelDeleteBtn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

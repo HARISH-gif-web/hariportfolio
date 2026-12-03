@@ -3,7 +3,7 @@ export const portraitUrl = "/harish-portrait.jpg";
 
 export const profile = {
   name: "MADAKAM HARISH",
-  role: "AI Engineer & Software Engineer",
+  role: "AI/ML Engineer & Software Engineer",
   location: "Dharmavaram, Sri Sathya Sai District, Andhra Pradesh",
   email: "harishmadakam101@gmail.com",
   phone: "+91 7671000584",
@@ -11,12 +11,12 @@ export const profile = {
   github: "https://github.com/HARISH-gif-web",
   leetcode: "https://leetcode.com/u/HARISHMADAKAM101",
   objective:
-    "Aspiring AI Engineer and Software Engineer with strong foundations in Python, Java, SQL, Data Structures & Algorithms, and Full Stack Development. Passionate about building AI-powered applications that solve real-world problems. Seeking Software Engineering or AI internship opportunities to contribute technical skills while gaining industry experience.",
+    "Aspiring AI/ML Engineer pursuing a B.Tech in Computer Science and Engineering (CAI), with foundations in Python, machine learning, and software development. Interested in developing AI-powered applications using machine learning, deep learning, and generative AI. Seeking an AI/ML Engineering internship to apply technical knowledge and solve real-world problems.",
 };
 
 export const education = [
   {
-    degree: "B.Tech in Computer Science & Engineering (AI)",
+    degree: "B.Tech in Computer Science & Engineering (CAI)",
     period: "2025–2028 (Pursuing)",
     school: "Sri Venkateswara College of Engineering and Technology, Chittoor",
     detail: null as string | null,
@@ -32,12 +32,16 @@ export const education = [
 ];
 
 export const skillGroups = [
-  { title: "Programming", items: ["Python", "Java"] },
-  { title: "Web", items: ["HTML", "CSS", "JavaScript"] },
-  { title: "Database", items: ["SQL", "MySQL"] },
-  { title: "Concepts", items: ["Data Structures & Algorithms", "OOP", "Problem Solving"] },
-  { title: "Tools", items: ["Git", "GitHub", "VS Code"] },
-  { title: "Interests", items: ["AI", "Software Engineering", "Full Stack Development"] },
+  { title: "Programming", items: ["Python", "Java", "SQL"] },
+  { title: "AI/ML", items: ["Machine Learning", "Deep Learning", "Model Evaluation"] },
+  { title: "Libraries", items: ["NumPy", "Pandas", "Scikit-learn", "PyTorch"] },
+  { title: "Generative AI", items: ["LLMs", "RAG", "Prompt Engineering", "AI Agents"] },
+  { title: "Web & APIs", items: ["FastAPI", "LangChain", "React", "REST APIs"] },
+  { title: "Tools & Databases", items: ["Git", "GitHub", "Docker", "MySQL", "MongoDB", "VS Code"] },
+  {
+    title: "Concepts",
+    items: ["Data Structures & Algorithms", "OOP", "Statistics", "Probability"],
+  },
 ];
 
 export const projects = [
@@ -55,16 +59,17 @@ export const projects = [
     stack: ["React", "TypeScript", "Tailwind CSS", "FastAPI", "Python", "MongoDB"],
   },
   {
-    name: "Smart Travel Planner",
-    subtitle: "Intelligent Trip Planning System",
-    description: "Travel recommendation platform generating optimized travel plans.",
+    name: "Trustora AI",
+    subtitle: "AI-Powered Digital Experience Platform",
+    description:
+      "AI-focused platform delivering intelligent digital experiences through generative AI and Python-based application development.",
     features: [
-      "Intelligent travel recommendations",
-      "Optimized travel planning",
-      "Responsive UI",
-      "Intuitive user experience",
+      "Generative AI integration",
+      "LLM-powered intelligent experiences",
+      "Responsive React interface",
+      "Python and FastAPI application development",
     ],
-    stack: ["React", "TypeScript", "Tailwind CSS", "JavaScript", "Python", "FastAPI", "MongoDB"],
+    stack: ["Python", "Machine Learning", "Generative AI", "LLMs", "React", "FastAPI", "REST APIs"],
   },
 ];
 

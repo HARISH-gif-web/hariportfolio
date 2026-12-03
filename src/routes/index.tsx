@@ -37,17 +37,17 @@ export const Route = createFileRoute("/")({
   component: Portfolio,
   head: () => ({
     meta: [
-      { title: "Madakam Harish — AI Engineer & Software Engineer" },
+      { title: "Madakam Harish — AI/ML Engineer & Software Engineer" },
       {
         name: "description",
         content:
-          "Portfolio of Madakam Harish, an aspiring AI Engineer and Software Engineer building AI-powered applications with Python, Java, React and FastAPI.",
+          "Portfolio of Madakam Harish, an aspiring AI/ML Engineer and Software Engineer building AI-powered applications with Python, machine learning, React and FastAPI.",
       },
-      { property: "og:title", content: "Madakam Harish — AI Engineer & Software Engineer" },
+      { property: "og:title", content: "Madakam Harish — AI/ML Engineer & Software Engineer" },
       {
         property: "og:description",
         content:
-          "AI-powered projects, hackathons, skills and certifications of Madakam Harish, AI Engineer and Software Engineer.",
+          "AI-powered projects, hackathons, skills and certifications of Madakam Harish, AI/ML Engineer and Software Engineer.",
       },
       { property: "og:type", content: "profile" },
       { property: "og:url", content: "/" },
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "Person",
           name: "Madakam Harish",
-          jobTitle: "AI Engineer & Software Engineer",
+          jobTitle: "AI/ML Engineer & Software Engineer",
           email: `mailto:${profile.email}`,
           address: profile.location,
           sameAs: [profile.linkedin, profile.github, profile.leetcode],
@@ -79,11 +79,12 @@ const socials = [
 
 const groupIcons: Record<string, typeof Code2> = {
   Programming: Terminal,
-  Web: Layers,
-  Database: Database,
+  "AI/ML": BrainCircuit,
+  Libraries: Database,
+  "Generative AI": Sparkles,
+  "Web & APIs": Layers,
+  "Tools & Databases": Wrench,
   Concepts: BrainCircuit,
-  Tools: Wrench,
-  Interests: Sparkles,
 };
 
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -118,13 +119,13 @@ function Portfolio() {
               </Reveal>
               <Reveal delay={160}>
                 <p className="mt-4 font-display text-xl text-muted-foreground sm:text-2xl">
-                  AI Engineer &amp; Software Engineer
+                  AI/ML Engineer &amp; Software Engineer
                 </p>
               </Reveal>
               <Reveal delay={220}>
                 <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground">
-                  Aspiring AI Engineer and Software Engineer passionate about building AI-powered
-                  applications and solving real-world problems.
+                  Aspiring AI/ML Engineer and Software Engineer passionate about building
+                  intelligent applications and solving real-world problems.
                 </p>
               </Reveal>
               <Reveal delay={290}>
@@ -193,9 +194,9 @@ function Portfolio() {
             <Reveal className="card-elevated rounded-2xl p-7 sm:p-9">
               <p className="text-base leading-relaxed text-muted-foreground">{profile.objective}</p>
               <p className="mt-5 text-base leading-relaxed text-muted-foreground">
-                My focus sits at the intersection of AI Engineering, Software Engineering and Full
-                Stack Development — turning AI-powered ideas into applications that people can
-                actually use.
+                My focus sits at the intersection of AI/ML Engineering and Software Development —
+                turning machine learning and generative AI ideas into practical applications that
+                people can actually use.
               </p>
             </Reveal>
             <Reveal delay={120} className="card-elevated rounded-2xl p-7">
@@ -204,14 +205,14 @@ function Portfolio() {
               </h3>
               <ul className="mt-4 grid gap-2.5 text-sm text-muted-foreground">
                 {[
-                  "AI Engineering",
-                  "Software Engineering",
+                  "AI/ML Engineering",
+                  "Generative AI",
                   "Python",
-                  "Java",
-                  "SQL",
-                  "Data Structures & Algorithms",
-                  "Full Stack Development",
-                  "AI-powered applications",
+                  "Machine Learning",
+                  "Deep Learning",
+                  "LLMs & RAG",
+                  "FastAPI",
+                  "React",
                   "Real-world problem solving",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
@@ -380,7 +381,11 @@ function Portfolio() {
           <SectionHeading eyebrow="06 — Achievements" title="Key milestones & impact" />
           <div className="grid gap-6 sm:grid-cols-2">
             {achievements.map((a, i) => (
-              <Reveal key={a} delay={i * 100} className="card-elevated flex items-start gap-4 rounded-2xl p-7 sm:p-8">
+              <Reveal
+                key={a}
+                delay={i * 100}
+                className="card-elevated flex items-start gap-4 rounded-2xl p-7 sm:p-8"
+              >
                 <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_20px_-8px_var(--glow)]">
                   <Trophy size={22} aria-hidden="true" />
                 </div>
@@ -396,7 +401,10 @@ function Portfolio() {
         </section>
 
         {/* CERTIFICATIONS & SOFT SKILLS */}
-        <section id="certifications" className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 border-t border-border/40">
+        <section
+          id="certifications"
+          className="mx-auto max-w-6xl scroll-mt-24 px-5 py-24 border-t border-border/40"
+        >
           <SectionHeading eyebrow="07 — Certifications" title="Credentials & soft skills" />
           <div className="grid gap-6 lg:grid-cols-[1.25fr_0.75fr]">
             <div className="grid gap-4">
@@ -422,13 +430,17 @@ function Portfolio() {
               ))}
             </div>
 
-            <Reveal delay={130} className="card-elevated flex flex-col justify-between rounded-2xl p-7">
+            <Reveal
+              delay={130}
+              className="card-elevated flex flex-col justify-between rounded-2xl p-7"
+            >
               <div>
                 <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-widest text-primary">
                   <Sparkles size={16} aria-hidden="true" /> Professional Soft Skills
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                  Core collaboration and problem-solving strengths developed through competitive hackathons, team sprints, and institutional research presentations.
+                  Core collaboration and problem-solving strengths developed through competitive
+                  hackathons, team sprints, and institutional research presentations.
                 </p>
                 <ul className="mt-6 flex flex-wrap gap-2.5">
                   {softSkills.map((s) => (
@@ -451,10 +463,12 @@ function Portfolio() {
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
               08 — Contact
             </p>
-            <h2 className="mt-4 text-3xl font-bold sm:text-5xl">Let's Build Something Meaningful</h2>
+            <h2 className="mt-4 text-3xl font-bold sm:text-5xl">
+              Let's Build Something Meaningful
+            </h2>
             <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
-              Open to Software Engineering and AI internship opportunities. The fastest way to reach
-              me is email.
+              Open to AI/ML Engineering and Software Engineering internship opportunities. The
+              fastest way to reach me is email.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
